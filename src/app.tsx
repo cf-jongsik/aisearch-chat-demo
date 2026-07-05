@@ -11,7 +11,7 @@ import {
   InputArea,
   Surface,
   Switch,
-  Text
+  Text,
 } from "@cloudflare/kumo";
 import { Toasty, useKumoToastManager } from "@cloudflare/kumo/components/toast";
 import { Streamdown } from "streamdown";
@@ -36,7 +36,7 @@ import {
   XIcon,
   WrenchIcon,
   PaperclipIcon,
-  ImageIcon
+  ImageIcon,
 } from "@phosphor-icons/react";
 
 // ── Attachment helpers ────────────────────────────────────────────────
@@ -53,7 +53,7 @@ function createAttachment(file: File): Attachment {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     file,
     preview: URL.createObjectURL(file),
-    mediaType: file.type || "application/octet-stream"
+    mediaType: file.type || "application/octet-stream",
   };
 }
 
@@ -70,7 +70,7 @@ function fileToDataUri(file: File): Promise<string> {
 
 function ThemeToggle() {
   const [dark, setDark] = useState(
-    () => document.documentElement.getAttribute("data-mode") === "dark"
+    () => document.documentElement.getAttribute("data-mode") === "dark",
   );
 
   const toggle = useCallback(() => {
@@ -97,7 +97,7 @@ function ThemeToggle() {
 
 function ToolPartView({
   part,
-  addToolApprovalResponse
+  addToolApprovalResponse,
 }: {
   part: UIMessage["parts"][number];
   addToolApprovalResponse: (response: {
@@ -234,7 +234,7 @@ function Chat() {
     prompts: [],
     resources: [],
     servers: {},
-    tools: []
+    tools: [],
   });
   const [showMcpPanel, setShowMcpPanel] = useState(false);
   const [mcpName, setMcpName] = useState("");
@@ -248,7 +248,7 @@ function Chat() {
     onClose: useCallback(() => setConnected(false), []),
     onError: useCallback(
       (error: Event) => console.error("WebSocket error:", error),
-      []
+      [],
     ),
     onMcpUpdate: useCallback((state: MCPServersState) => {
       setMcpState(state);
@@ -261,15 +261,15 @@ function Chat() {
             toasts.add({
               title: "Scheduled task completed",
               description: data.description,
-              timeout: 0
+              timeout: 0,
             });
           }
         } catch {
           // Not JSON or not our event
         }
       },
-      [toasts]
-    )
+      [toasts],
+    ),
   });
 
   // Close MCP panel when clicking outside
@@ -318,7 +318,7 @@ function Chat() {
     clearHistory,
     addToolApprovalResponse,
     stop,
-    status
+    status,
   } = useAgentChat({
     agent,
     experimental_throttle: 100,
@@ -331,18 +331,18 @@ function Chat() {
           toolCallId: event.toolCall.toolCallId,
           output: {
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            localTime: new Date().toLocaleTimeString()
-          }
+            localTime: new Date().toLocaleTimeString(),
+          },
         });
       }
-    }
+    },
   });
 
   const isStreaming = status === "streaming" || status === "submitted";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isStreaming]);
 
   // Re-focus the input after streaming ends
   useEffect(() => {
@@ -384,7 +384,7 @@ function Chat() {
       setIsDragging(false);
       if (e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
     },
-    [addFiles]
+    [addFiles],
   );
 
   const handlePaste = useCallback(
@@ -403,7 +403,7 @@ function Chat() {
         addFiles(files);
       }
     },
-    [addFiles]
+    [addFiles],
   );
 
   const send = useCallback(async () => {
@@ -609,7 +609,7 @@ function Chat() {
                                       window.open(
                                         server.auth_url as string,
                                         "oauth",
-                                        "width=600,height=800"
+                                        "width=600,height=800",
                                       )
                                     }
                                   >
@@ -671,7 +671,7 @@ function Chat() {
                     "What's the weather in Paris?",
                     "What timezone am I in?",
                     "Calculate 5000 * 3",
-                    "Remind me in 5 minutes to take a break"
+                    "Remind me in 5 minutes to take a break",
                   ].map((prompt) => (
                     <Button
                       key={prompt}
@@ -681,7 +681,7 @@ function Chat() {
                       onClick={() => {
                         sendMessage({
                           role: "user",
-                          parts: [{ type: "text", text: prompt }]
+                          parts: [{ type: "text", text: prompt }],
                         });
                       }}
                     >
@@ -715,58 +715,14 @@ function Chat() {
                   />
                 ))}
 
-                {/* Reasoning parts */}
-                {message.parts
-                  .filter(
-                    (part) =>
-                      part.type === "reasoning" &&
-                      (part as { text?: string }).text?.trim()
-                  )
-                  .map((part, i) => {
-                    const reasoning = part as {
-                      type: "reasoning";
-                      text: string;
-                      state?: "streaming" | "done";
-                    };
-                    const isDone = reasoning.state === "done" || !isStreaming;
-                    return (
-                      <div key={i} className="flex justify-start">
-                        <details className="max-w-[85%] w-full" open={!isDone}>
-                          <summary className="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-sm select-none">
-                            <BrainIcon size={14} className="text-purple-400" />
-                            <span className="font-medium text-kumo-default">
-                              Reasoning
-                            </span>
-                            {isDone ? (
-                              <span className="text-xs text-kumo-success">
-                                Complete
-                              </span>
-                            ) : (
-                              <span className="text-xs text-kumo-brand">
-                                Thinking...
-                              </span>
-                            )}
-                            <CaretDownIcon
-                              size={14}
-                              className="ml-auto text-kumo-inactive"
-                            />
-                          </summary>
-                          <pre className="mt-2 px-3 py-2 rounded-lg bg-kumo-control text-xs text-kumo-default whitespace-pre-wrap overflow-auto max-h-64">
-                            {reasoning.text}
-                          </pre>
-                        </details>
-                      </div>
-                    );
-                  })}
-
                 {/* Image parts */}
                 {message.parts
                   .filter(
                     (part): part is Extract<typeof part, { type: "file" }> =>
                       part.type === "file" &&
                       (part as { mediaType?: string }).mediaType?.startsWith(
-                        "image/"
-                      ) === true
+                        "image/",
+                      ) === true,
                   )
                   .map((part, i) => (
                     <div
@@ -816,6 +772,48 @@ function Chat() {
               </div>
             );
           })}
+
+          {isStreaming && (
+            <div className="flex justify-start">
+              <div className="max-w-[85%] px-4 py-3 rounded-2xl rounded-bl-md bg-kumo-base text-kumo-default">
+                <svg
+                  width="40"
+                  height="16"
+                  viewBox="0 0 40 16"
+                  aria-label="Thinking"
+                  className="text-kumo-subtle"
+                >
+                  <circle cx="5" cy="8" r="4" fill="currentColor">
+                    <animate
+                      attributeName="cy"
+                      values="8;4;8"
+                      dur="0.6s"
+                      repeatCount="indefinite"
+                      begin="0s"
+                    />
+                  </circle>
+                  <circle cx="20" cy="8" r="4" fill="currentColor">
+                    <animate
+                      attributeName="cy"
+                      values="8;4;8"
+                      dur="0.6s"
+                      repeatCount="indefinite"
+                      begin="0.15s"
+                    />
+                  </circle>
+                  <circle cx="35" cy="8" r="4" fill="currentColor">
+                    <animate
+                      attributeName="cy"
+                      values="8;4;8"
+                      dur="0.6s"
+                      repeatCount="indefinite"
+                      begin="0.3s"
+                    />
+                  </circle>
+                </svg>
+              </div>
+            </div>
+          )}
 
           <div ref={messagesEndRef} />
         </div>
